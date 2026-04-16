@@ -1,0 +1,47 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: todo-app
+  namespace: ludovic-gasc-dev
+  labels:
+    app: todo-app
+  annotations:
+    haproxy.router.openshift.io/timeout: 60s
+    haproxy.router.openshift.io/balance: roundrobin
+spec:
+  host: todo-app-ludovic-gasc-dev.apps.rm2.thpm.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: todo-app
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: todo-app-secure
+  namespace: ludovic-gasc-dev
+  labels:
+    app: todo-app
+  annotations:
+    haproxy.router.openshift.io/timeout: 60s
+    haproxy.router.openshift.io/balance: roundrobin
+spec:
+  host: todo-app-secure-ludovic-gasc-dev.apps.rm2.thpm.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: todo-app
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: reencrypt
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+
+# Made with Bob

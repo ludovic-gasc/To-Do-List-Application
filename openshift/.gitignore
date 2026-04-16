@@ -1,0 +1,19 @@
+# Temporary files
+*.tmp
+*.bak
+*~
+
+# Build artifacts
+*.jar
+*.war
+*.ear
+
+# Backup files
+backup-*.yaml
+
+# Local configuration overrides
+*-local.yaml
+local-*.yaml
+
+# Secrets with actual values (never commit real secrets!)
+*-secrets-filled.yaml

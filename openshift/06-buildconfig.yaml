@@ -1,0 +1,33 @@
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: todo-app
+  namespace: ludovic-gasc-dev
+  labels:
+    app: todo-app
+spec:
+  output:
+    to:
+      kind: ImageStreamTag
+      name: todo-app:latest
+  source:
+    type: Git
+    git:
+      uri: https://github.com/YOUR_USERNAME/To-Do-List-Application.git
+      ref: main
+    contextDir: /
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: Dockerfile
+      env:
+        - name: MAVEN_OPTS
+          value: "-Xmx1024m"
+  triggers:
+    - type: ConfigChange
+    - type: ImageChange
+  runPolicy: Serial
+  successfulBuildsHistoryLimit: 3
+  failedBuildsHistoryLimit: 3
+
+# Made with Bob

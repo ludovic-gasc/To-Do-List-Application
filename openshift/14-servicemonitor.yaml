@@ -1,0 +1,24 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: todo-app-monitor
+  namespace: ludovic-gasc-dev
+  labels:
+    app: todo-app
+    monitoring: prometheus
+spec:
+  selector:
+    matchLabels:
+      app: todo-app
+      monitoring: prometheus
+  endpoints:
+  - port: metrics
+    path: /actuator/prometheus
+    interval: 30s
+    scrapeTimeout: 10s
+    scheme: http
+  namespaceSelector:
+    matchNames:
+    - ludovic-gasc-dev
+
+# Made with Bob

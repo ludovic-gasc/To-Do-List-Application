@@ -1,0 +1,24 @@
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: todo-app
+  namespace: ludovic-gasc-dev
+  labels:
+    app: todo-app
+spec:
+  lookupPolicy:
+    local: true
+  tags:
+    - name: latest
+      annotations:
+        description: "Latest stable version of the To-Do App"
+        openshift.io/display-name: "To-Do App (Latest)"
+      from:
+        kind: DockerImage
+        name: todo-app:latest
+      importPolicy:
+        scheduled: true
+      referencePolicy:
+        type: Local
+
+# Made with Bob
