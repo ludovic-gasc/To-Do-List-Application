@@ -2,7 +2,7 @@ apiVersion: v1
 kind: LimitRange
 metadata:
   name: todo-app-limits
-  namespace: ludovic-gasc-dev
+  namespace: todo-app
 spec:
   limits:
   - type: Pod

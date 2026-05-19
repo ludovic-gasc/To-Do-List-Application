@@ -2,7 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: todo-app
-  namespace: ludovic-gasc-dev
+  namespace: todo-app
   labels:
     app: todo-app
   annotations:
@@ -22,7 +22,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: todo-app-metrics
-  namespace: ludovic-gasc-dev
+  namespace: todo-app
   labels:
     app: todo-app
     monitoring: prometheus

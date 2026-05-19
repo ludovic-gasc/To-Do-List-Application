@@ -2,7 +2,7 @@ apiVersion: build.openshift.io/v1
 kind: BuildConfig
 metadata:
   name: todo-app
-  namespace: ludovic-gasc-dev
+  namespace: todo-app
   labels:
     app: todo-app
 spec:

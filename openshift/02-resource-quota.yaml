@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ResourceQuota
 metadata:
   name: todo-app-quota
-  namespace: ludovic-gasc-dev
+  namespace: todo-app
 spec:
   hard:
     requests.cpu: "4"

@@ -2,7 +2,7 @@ apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: todo-app-hpa
-  namespace: ludovic-gasc-dev
+  namespace: todo-app
   labels:
     app: todo-app
 spec:

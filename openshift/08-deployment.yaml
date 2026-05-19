@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: todo-app
-  namespace: ludovic-gasc-dev
+  namespace: todo-app
   labels:
     app: todo-app
     version: v1

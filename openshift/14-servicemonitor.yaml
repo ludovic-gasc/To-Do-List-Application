@@ -2,7 +2,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: todo-app-monitor
-  namespace: ludovic-gasc-dev
+  namespace: todo-app
   labels:
     app: todo-app
     monitoring: prometheus
@@ -19,6 +19,6 @@ spec:
     scheme: http
   namespaceSelector:
     matchNames:
-    - ludovic-gasc-dev
+    - todo-app
 
 # Made with Bob
