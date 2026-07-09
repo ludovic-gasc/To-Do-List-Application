@@ -84,4 +84,17 @@ public class TodoService {
 
         return  "The Todo u want to delete does not exist";
     }
+
+    public List<Todo> searchTodos(String keyword) {
+        if (keyword == null || keyword.isBlank()) {
+            return todoRepo.getMyTodos();
+        }
+        List<Todo> result = new ArrayList<>();
+        for (Todo i : todoRepo.getMyTodos()) {
+            if (i.getName().toLowerCase().contains(keyword.toLowerCase())) {
+                result.add(i);
+            }
+        }
+        return result;
+    }
 }

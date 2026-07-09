@@ -46,4 +46,9 @@ public class TodoControl {
         return todoService.removeTodo(id);
     }
 
+    @GetMapping("todos/search")
+    public List<Todo> searchTodos(@RequestParam String q) {
+        return todoService.searchTodos(q);
+    }
+
 }
