@@ -13,9 +13,8 @@ spec:
   source:
     type: Git
     git:
-      uri: https://github.com/YOUR_USERNAME/To-Do-List-Application.git
+      uri: https://github.com/ludovic-gasc/To-Do-List-Application.git
       ref: main
-    contextDir: /
   strategy:
     type: Docker
     dockerStrategy:
