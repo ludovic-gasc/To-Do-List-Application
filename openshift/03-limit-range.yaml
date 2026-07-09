@@ -1,34 +1,10 @@
-apiVersion: v1
-kind: LimitRange
-metadata:
-  name: todo-app-limits
-  namespace: todo-app
-spec:
-  limits:
-  - type: Pod
-    max:
-      cpu: "2"
-      memory: 4Gi
-    min:
-      cpu: 100m
-      memory: 128Mi
-  - type: Container
-    max:
-      cpu: "2"
-      memory: 4Gi
-    min:
-      cpu: 100m
-      memory: 128Mi
-    default:
-      cpu: 500m
-      memory: 512Mi
-    defaultRequest:
-      cpu: 200m
-      memory: 256Mi
-  - type: PersistentVolumeClaim
-    max:
-      storage: 10Gi
-    min:
-      storage: 1Gi
+# Ce fichier est désactivé pour le cluster rm2.thpm.p1.openshiftapps.com
+# Le namespace "ludovic-gasc-dev" dispose d'un LimitRange imposé par Red Hat Dev Sandbox (Toolchain) :
+#
+#   Container default    : cpu=1000m  / memory=1000Mi
+#   Container defaultReq : cpu=10m    / memory=64Mi
+#
+# Ne pas appliquer ce manifest : le LimitRange est géré par l'administrateur de la plateforme.
+# Les ressources déclarées dans le Deployment (08-deployment.yaml) respectent ces limites.
 
 # Made with Bob

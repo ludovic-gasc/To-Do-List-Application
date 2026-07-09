@@ -2,14 +2,17 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: todo-app
-  namespace: todo-app
+  namespace: ludovic-gasc-dev
   labels:
     app: todo-app
     version: v1
   annotations:
-    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"todo-app:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"todo-app\")].image"}]'
+    # Trigger de mise à jour automatique quand l'ImageStream todo-app:latest est mis à jour
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"todo-app:latest","namespace":"ludovic-gasc-dev"},"fieldPath":"spec.template.spec.containers[?(@.name==\"todo-app\")].image"}]'
 spec:
-  replicas: 2
+  # 1 réplica pour respecter le quota compute-deploy (requests.cpu=3 au total namespace)
+  # L'HPA (11-hpa.yaml) peut scaler jusqu'à 3 si nécessaire
+  replicas: 1
   selector:
     matchLabels:
       app: todo-app
@@ -28,14 +31,17 @@ spec:
         prometheus.io/port: "8080"
         prometheus.io/path: "/actuator/prometheus"
     spec:
-      serviceAccountName: default
+      # ServiceAccount dédié — à créer via : oc create sa todo-app -n ludovic-gasc-dev
+      serviceAccountName: todo-app
+      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
       containers:
       - name: todo-app
-        image: todo-app:latest
+        # Référence à l'ImageStream interne — mis à jour automatiquement par le trigger ci-dessus
+        image: image-registry.openshift-image-registry.svc:5000/ludovic-gasc-dev/todo-app:latest
         imagePullPolicy: Always
         ports:
         - name: http
@@ -62,8 +68,9 @@ spec:
             cpu: 200m
             memory: 256Mi
           limits:
-            cpu: 1000m
-            memory: 1Gi
+            # LimitRange cluster impose max cpu=1000m / memory=1000Mi par container
+            cpu: "1"
+            memory: 1000Mi
         livenessProbe:
           httpGet:
             path: /actuator/health/liveness

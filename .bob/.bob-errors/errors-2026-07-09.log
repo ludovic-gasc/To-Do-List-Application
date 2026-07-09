@@ -1,0 +1,105 @@
+
+================================================================================
+ERROR LOGGED: 2026-07-09T12:06:42.670Z
+================================================================================
+Error Name: Error
+Error Message: Connection failed for 'bob-rag-server': MCP error -32001: Request timed out
+
+Stack Trace:
+Error: Connection failed for 'bob-rag-server': MCP error -32001: Request timed out
+    at $lr (file:///C:/Users/LudovicGasc/AppData/Roaming/npm/node_modules/bobshell/bundle/bob.js:3480:10291)
+    at async zwe.connect (file:///C:/Users/LudovicGasc/AppData/Roaming/npm/node_modules/bobshell/bundle/bob.js:3480:13137)
+    at async file:///C:/Users/LudovicGasc/AppData/Roaming/npm/node_modules/bobshell/bundle/bob.js:3480:17293
+================================================================================
+
+
+================================================================================
+ERROR LOGGED: 2026-07-09T12:07:44.080Z
+User ID: Ludovic.Gasc@be.ibm.com
+================================================================================
+Error Name: McpError
+Error Message: MCP error -32001: Request timed out
+
+Stack Trace:
+McpError: MCP error -32001: Request timed out
+    at t.fromError (file:///C:/Users/LudovicGasc/AppData/Roaming/npm/node_modules/bobshell/bundle/bob.js:549:44611)
+    at Timeout._ (file:///C:/Users/LudovicGasc/AppData/Roaming/npm/node_modules/bobshell/bundle/bob.js:553:25176)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7)
+================================================================================
+
+
+================================================================================
+ERROR LOGGED: 2026-07-09T12:07:44.087Z
+User ID: Ludovic.Gasc@be.ibm.com
+================================================================================
+Error Name: Error
+Error Message: No prompts or tools found on the server.
+
+Stack Trace:
+Error: No prompts or tools found on the server.
+    at zwe.discover (file:///C:/Users/LudovicGasc/AppData/Roaming/npm/node_modules/bobshell/bundle/bob.js:3480:13630)
+    at async file:///C:/Users/LudovicGasc/AppData/Roaming/npm/node_modules/bobshell/bundle/bob.js:3480:17311
+================================================================================
+
+
+================================================================================
+ERROR LOGGED: 2026-07-09T12:34:24.624Z
+================================================================================
+Error Name: Error
+Error Message: Connection failed for 'ydc-server': SSE error: Non-200 status code (405)
+
+Stack Trace:
+Error: Connection failed for 'ydc-server': SSE error: Non-200 status code (405)
+    at Lcr (file:///C:/Users/LudovicGasc/AppData/Roaming/npm/node_modules/bobshell/bundle/bob.js:3480:10291)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Ixe.connect (file:///C:/Users/LudovicGasc/AppData/Roaming/npm/node_modules/bobshell/bundle/bob.js:3480:13137)
+    at async file:///C:/Users/LudovicGasc/AppData/Roaming/npm/node_modules/bobshell/bundle/bob.js:3480:17293
+================================================================================
+
+
+================================================================================
+ERROR LOGGED: 2026-07-09T12:34:24.680Z
+================================================================================
+Error Name: Error
+Error Message: Connection failed for 'bob-rag-server': MCP error -32001: Request timed out
+
+Stack Trace:
+Error: Connection failed for 'bob-rag-server': MCP error -32001: Request timed out
+    at Lcr (file:///C:/Users/LudovicGasc/AppData/Roaming/npm/node_modules/bobshell/bundle/bob.js:3480:10291)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processTimers (node:internal/timers:538:9)
+    at async Ixe.connect (file:///C:/Users/LudovicGasc/AppData/Roaming/npm/node_modules/bobshell/bundle/bob.js:3480:13137)
+    at async file:///C:/Users/LudovicGasc/AppData/Roaming/npm/node_modules/bobshell/bundle/bob.js:3480:17293
+================================================================================
+
+
+================================================================================
+ERROR LOGGED: 2026-07-09T12:35:25.033Z
+User ID: Ludovic.Gasc@be.ibm.com
+================================================================================
+Error Name: McpError
+Error Message: MCP error -32001: Request timed out
+
+Stack Trace:
+McpError: MCP error -32001: Request timed out
+    at t.fromError (file:///C:/Users/LudovicGasc/AppData/Roaming/npm/node_modules/bobshell/bundle/bob.js:549:44611)
+    at Timeout._ (file:///C:/Users/LudovicGasc/AppData/Roaming/npm/node_modules/bobshell/bundle/bob.js:553:25176)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7)
+================================================================================
+
+
+================================================================================
+ERROR LOGGED: 2026-07-09T12:35:25.040Z
+User ID: Ludovic.Gasc@be.ibm.com
+================================================================================
+Error Name: Error
+Error Message: No prompts or tools found on the server.
+
+Stack Trace:
+Error: No prompts or tools found on the server.
+    at Ixe.discover (file:///C:/Users/LudovicGasc/AppData/Roaming/npm/node_modules/bobshell/bundle/bob.js:3480:13630)
+    at async file:///C:/Users/LudovicGasc/AppData/Roaming/npm/node_modules/bobshell/bundle/bob.js:3480:17311
+================================================================================
+

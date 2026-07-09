@@ -58,6 +58,17 @@
 					<target>21</target>
 				</configuration>
 			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<!-- Byte Buddy (embarqué dans Mockito / Spring Boot 3.2) supporte
+					     officiellement Java 22 max. Ce flag active le mode expérimental
+					     pour Java 23+ afin d'éviter l'IllegalArgumentException au runtime
+					     des tests lorsque le JDK actif est plus récent que Java 22. -->
+					<argLine>-Dnet.bytebuddy.experimental=true -XX:+EnableDynamicAgentLoading</argLine>
+				</configuration>
+			</plugin>
 		</plugins>
 	</build>
 

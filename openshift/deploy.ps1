@@ -4,11 +4,12 @@
 ###############################################################################
 
 # Configuration
-$OC_SERVER = "https://api.p1322.cecc.ihost.com:6443"
-$OC_TOKEN = "sha256~1RADMpqKikGuOV0vqNma7iHJJG1ROmoi2Q86IiByS6k"
-$PROJECT_NAME = "todo-app"
-$GIT_REPO_URL = "https://github.com/YOUR_USERNAME/To-Do-List-Application.git"
-$GIT_BRANCH = "main"
+$OC_SERVER = "https://api.rm2.thpm.p1.openshiftapps.com:6443"
+# Passez votre token via variable d'env ou remplacez directement (ne pas commiter)
+$OC_TOKEN = if ($env:OC_TOKEN) { $env:OC_TOKEN } else { "REPLACE_WITH_YOUR_TOKEN" }
+$PROJECT_NAME = "ludovic-gasc-dev"
+$GIT_REPO_URL = "https://github.com/ludovic-gasc/To-Do-List-Application.git"
+$GIT_BRANCH = "feature/search-todos-by-name"
 
 # Functions
 function Write-Header {
@@ -66,38 +67,25 @@ function Connect-OpenShift {
     }
 }
 
-function New-Project {
-    Write-Header "Creating OpenShift Project"
-    
-    $projectExists = oc get project $PROJECT_NAME 2>&1
-    
+function Select-Project {
+    Write-Header "Selecting OpenShift Project"
+    # Sur Dev Sandbox, le namespace est pré-provisionné — on ne peut pas en créer un nouveau.
+    oc project $PROJECT_NAME 2>&1 | Out-Null
     if ($LASTEXITCODE -eq 0) {
-        Write-Warning "Project $PROJECT_NAME already exists"
-        oc project $PROJECT_NAME
+        Write-Success "Switched to project $PROJECT_NAME"
+        return $true
     } else {
-        oc new-project $PROJECT_NAME `
-            --display-name="To-Do List Application" `
-            --description="A Simple To-Do list application built with Spring Boot"
-        
-        if ($LASTEXITCODE -eq 0) {
-            Write-Success "Project $PROJECT_NAME created"
-        } else {
-            Write-Error "Failed to create project"
-            return $false
-        }
+        Write-Error "Project $PROJECT_NAME introuvable. Vérifiez votre accès Dev Sandbox."
+        return $false
     }
-    return $true
 }
 
 function Deploy-Manifests {
     Write-Header "Applying Kubernetes Manifests"
     
+    # 01/02/03 intentionnellement exclus : namespace/quota/limitrange gérés par Dev Sandbox Toolchain
     $manifests = @(
-        "01-namespace.yaml",
-        "02-resource-quota.yaml",
-        "03-limit-range.yaml",
         "04-configmap.yaml",
-        "05-secret-template.yaml",
         "07-imagestream.yaml",
         "09-service.yaml",
         "10-route.yaml",
@@ -134,28 +122,34 @@ function Update-Secrets {
     Write-Host "    -n $PROJECT_NAME --dry-run=client -o yaml | oc apply -f -"
 }
 
+function New-SaAndSecrets {
+    Write-Header "Création du ServiceAccount et du Secret"
+    
+    # ServiceAccount dédié (requis par 08-deployment.yaml)
+    oc get sa todo-app -n $PROJECT_NAME 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) {
+        Write-Warning "ServiceAccount todo-app existe déjà"
+    } else {
+        oc create sa todo-app -n $PROJECT_NAME
+        if ($LASTEXITCODE -eq 0) { Write-Success "ServiceAccount todo-app créé" }
+    }
+    
+    Write-Warning "Créez le secret todo-app-secrets si ce n'est pas fait :"
+    Write-Host "  oc create secret generic todo-app-secrets ``"
+    Write-Host "    --from-literal=APP_SECRET='VOTRE_SECRET_ICI' ``"
+    Write-Host "    -n $PROJECT_NAME"
+}
+
 function New-BuildConfig {
-    Write-Header "Creating Build Configuration"
-    
-    Write-Info "Updating BuildConfig with Git repository..."
-    
-    $buildConfigPath = "openshift\06-buildconfig.yaml"
-    $tempPath = "$env:TEMP\buildconfig-updated.yaml"
-    
-    (Get-Content $buildConfigPath) `
-        -replace 'uri: .*', "uri: $GIT_REPO_URL" `
-        -replace 'ref: .*', "ref: $GIT_BRANCH" | `
-        Set-Content $tempPath
-    
-    oc apply -f $tempPath
+    Write-Header "Applying BuildConfig"
+    # Le BuildConfig est déjà configuré pour le bon repo et la bonne branche
+    oc apply -f "openshift\06-buildconfig.yaml"
     
     if ($LASTEXITCODE -eq 0) {
-        Write-Success "BuildConfig created"
-        Remove-Item $tempPath
+        Write-Success "BuildConfig appliqué"
         return $true
     } else {
-        Write-Error "Failed to create BuildConfig"
-        Remove-Item $tempPath
+        Write-Error "Échec du BuildConfig"
         return $false
     }
 }
@@ -264,12 +258,12 @@ function Main {
         exit 1
     }
     
-    if (-not (New-Project)) {
+    if (-not (Select-Project)) {
         exit 1
     }
     
+    New-SaAndSecrets
     Deploy-Manifests
-    Update-Secrets
     
     if (-not (New-BuildConfig)) {
         exit 1

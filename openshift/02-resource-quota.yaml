@@ -1,18 +1,10 @@
-apiVersion: v1
-kind: ResourceQuota
-metadata:
-  name: todo-app-quota
-  namespace: todo-app
-spec:
-  hard:
-    requests.cpu: "4"
-    requests.memory: 8Gi
-    limits.cpu: "8"
-    limits.memory: 16Gi
-    persistentvolumeclaims: "5"
-    pods: "10"
-    services: "5"
-    secrets: "20"
-    configmaps: "20"
+# Ce fichier est désactivé pour le cluster rm2.thpm.p1.openshiftapps.com
+# Le namespace "ludovic-gasc-dev" dispose de quotas imposés par Red Hat Dev Sandbox (Toolchain) :
+#
+#   compute-build  : requests.cpu=3  / requests.memory=14Gi  / limits.cpu=20  / limits.memory=14Gi
+#   compute-deploy : requests.cpu=3  / requests.memory=30Gi  / limits.cpu=30  / limits.memory=30Gi
+#   storage        : pvc=10 / ephemeral-storage=15Gi / storage=80Gi
+#
+# Ne pas appliquer ce manifest : les quotas sont gérés par l'administrateur de la plateforme.
 
 # Made with Bob

@@ -2,11 +2,11 @@ apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   name: todo-app-pdb
-  namespace: todo-app
+  namespace: ludovic-gasc-dev
   labels:
     app: todo-app
 spec:
-  minAvailable: 1
+  minAvailable: 0
   selector:
     matchLabels:
       app: todo-app

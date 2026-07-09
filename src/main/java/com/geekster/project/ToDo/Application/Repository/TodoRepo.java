@@ -13,6 +13,14 @@ public class TodoRepo {
     @Autowired
     private List<Todo> myTodos;
 
+    /** Constructeur sans argument requis par Spring (injection de champ). */
+    public TodoRepo() {}
+
+    /** Constructeur avec injection directe, utilisé dans les tests unitaires. */
+    public TodoRepo(List<Todo> myTodos) {
+        this.myTodos = myTodos;
+    }
+
     public List<Todo> getMyTodos() {
         return myTodos;
     }

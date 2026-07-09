@@ -15,11 +15,12 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Configuration
-OC_SERVER="https://api.p1322.cecc.ihost.com:6443"
-OC_TOKEN="sha256~1RADMpqKikGuOV0vqNma7iHJJG1ROmoi2Q86IiByS6k"
-PROJECT_NAME="todo-app"
-GIT_REPO_URL="https://github.com/YOUR_USERNAME/To-Do-List-Application.git"
-GIT_BRANCH="main"
+OC_SERVER="https://api.rm2.thpm.p1.openshiftapps.com:6443"
+# Remplacez ce token par le vôtre (oc login --token=... depuis la console Dev Sandbox)
+OC_TOKEN="${OC_TOKEN:-REPLACE_WITH_YOUR_TOKEN}"
+PROJECT_NAME="ludovic-gasc-dev"
+GIT_REPO_URL="https://github.com/ludovic-gasc/To-Do-List-Application.git"
+GIT_BRANCH="feature/search-todos-by-name"
 
 # Functions
 print_header() {
@@ -63,29 +64,23 @@ login_to_openshift() {
     fi
 }
 
-create_project() {
-    print_header "Creating OpenShift Project"
-    
-    if oc get project ${PROJECT_NAME} &> /dev/null; then
-        print_warning "Project ${PROJECT_NAME} already exists"
-        oc project ${PROJECT_NAME}
+select_project() {
+    print_header "Selecting OpenShift Project"
+    # Sur Dev Sandbox, le namespace est pré-provisionné — on ne peut pas en créer un nouveau.
+    if oc project ${PROJECT_NAME} &> /dev/null; then
+        print_success "Switched to project ${PROJECT_NAME}"
     else
-        oc new-project ${PROJECT_NAME} \
-            --display-name="To-Do List Application" \
-            --description="A Simple To-Do list application built with Spring Boot"
-        print_success "Project ${PROJECT_NAME} created"
+        print_error "Project ${PROJECT_NAME} not found. Vérifiez votre accès Dev Sandbox."
+        exit 1
     fi
 }
 
 apply_manifests() {
     print_header "Applying Kubernetes Manifests"
     
+    # 01/02/03 intentionnellement exclus : namespace/quota/limitrange gérés par Dev Sandbox Toolchain
     local manifests=(
-        "01-namespace.yaml"
-        "02-resource-quota.yaml"
-        "03-limit-range.yaml"
         "04-configmap.yaml"
-        "05-secret-template.yaml"
         "07-imagestream.yaml"
         "09-service.yaml"
         "10-route.yaml"
@@ -118,22 +113,33 @@ update_secrets() {
     echo "    -n ${PROJECT_NAME} --dry-run=client -o yaml | oc apply -f -"
 }
 
-create_build_config() {
-    print_header "Creating Build Configuration"
+create_sa_and_secrets() {
+    print_header "Création du ServiceAccount et du Secret"
     
-    print_info "Updating BuildConfig with Git repository..."
-    
-    # Update the BuildConfig with the actual Git repository
-    sed "s|uri: .*|uri: ${GIT_REPO_URL}|g" openshift/06-buildconfig.yaml | \
-    sed "s|ref: .*|ref: ${GIT_BRANCH}|g" > /tmp/buildconfig-updated.yaml
-    
-    if oc apply -f /tmp/buildconfig-updated.yaml; then
-        print_success "BuildConfig created"
+    # ServiceAccount dédié (requis par 08-deployment.yaml)
+    if oc get sa todo-app -n ${PROJECT_NAME} &> /dev/null; then
+        print_warning "ServiceAccount todo-app existe déjà"
     else
-        print_error "Failed to create BuildConfig"
+        oc create sa todo-app -n ${PROJECT_NAME}
+        print_success "ServiceAccount todo-app créé"
     fi
     
-    rm -f /tmp/buildconfig-updated.yaml
+    # Secret applicatif (requis par 08-deployment.yaml)
+    print_warning "Créez le secret todo-app-secrets si ce n'est pas fait :"
+    echo "  oc create secret generic todo-app-secrets \\"
+    echo "    --from-literal=APP_SECRET='VOTRE_SECRET_ICI' \\"
+    echo "    -n ${PROJECT_NAME}"
+}
+
+create_build_config() {
+    print_header "Applying BuildConfig"
+    # Le BuildConfig est déjà configuré pour le bon repo et la bonne branche
+    if oc apply -f openshift/06-buildconfig.yaml; then
+        print_success "BuildConfig appliqué"
+    else
+        print_error "Échec du BuildConfig"
+        exit 1
+    fi
 }
 
 start_build() {
@@ -222,9 +228,9 @@ main() {
     
     check_oc_cli
     login_to_openshift
-    create_project
+    select_project
+    create_sa_and_secrets
     apply_manifests
-    update_secrets
     create_build_config
     
     read -p "Do you want to start the build now? (yes/no): " build_confirm

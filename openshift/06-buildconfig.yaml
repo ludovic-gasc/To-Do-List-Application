@@ -2,7 +2,7 @@ apiVersion: build.openshift.io/v1
 kind: BuildConfig
 metadata:
   name: todo-app
-  namespace: todo-app
+  namespace: ludovic-gasc-dev
   labels:
     app: todo-app
 spec:
@@ -14,19 +14,26 @@ spec:
     type: Git
     git:
       uri: https://github.com/ludovic-gasc/To-Do-List-Application.git
-      ref: main
+      ref: feature/search-todos-by-name
   strategy:
     type: Docker
     dockerStrategy:
       dockerfilePath: Dockerfile
       env:
         - name: MAVEN_OPTS
-          value: "-Xmx1024m"
+          value: "-Xmx512m"
   triggers:
     - type: ConfigChange
     - type: ImageChange
   runPolicy: Serial
   successfulBuildsHistoryLimit: 3
   failedBuildsHistoryLimit: 3
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1000Mi
 
 # Made with Bob
