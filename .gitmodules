@@ -1,0 +1,3 @@
+[submodule "tests"]
+	path = tests
+	url = git@github.com:ludovic-gasc/tests-suite-To-Do-List-Application.git
