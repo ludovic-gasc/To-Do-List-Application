@@ -20,19 +20,19 @@ public class TodoControl {
     {
         return todoService.getAllTodos();
     }
-    @GetMapping("Todo/done")
+    @GetMapping("todo/done")
     public List<Todo> getDoneTodos()
     {
         return todoService.getallDoneTodos();
     }
 
-    @GetMapping("Todo/pending")
+    @GetMapping("todo/pending")
     public List<Todo> notDoneTodos()
     {
         return todoService.getAllNotDoneTodos();
     }
 
-    @PostMapping("Todo")
+    @PostMapping("todo")
     public String addTodo(@RequestBody Todo todo) {return todoService.addTodos(todo);}
 
     @PutMapping("todo/status/{id}/{status}")

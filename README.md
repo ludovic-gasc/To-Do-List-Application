@@ -87,9 +87,9 @@ The application uses an in-memory list of ToDo items for simplicity.
 <!-- API Endpoints -->
 ## API Endpoints
 - `GET /todos`: Get all todos.
-- `GET /Todo/done`: Get done todos.
-- `GET /Todo/pending`: Get pending todos.
-- `POST /Todo`: Add a new todo.
+- `GET /todo/done`: Get done todos.
+- `GET /todo/pending`: Get pending todos.
+- `POST /todo`: Add a new todo.
 - `PUT /todo/status/{id}/{status}`: Update the status of a todo.
 - `DELETE /todo/delete?id={id}`: Remove a todo.
 
