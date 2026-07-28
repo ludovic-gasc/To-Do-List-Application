@@ -1,0 +1,129 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: bobshell-generate-docs
+  namespace: ludovic-gasc-dev
+  labels:
+    app: todo-app
+    component: documentation
+  annotations:
+    description: >
+      Clones the application repository, installs Bob Shell (bobshell),
+      analyses the codebase with the Documentation Writer mode, and
+      writes end-user documentation to docs/USER_GUIDE.md.
+      Requires a Secret named "bob-api-key" with key BOB_API_KEY
+      bound to the pipeline's ServiceAccount.
+spec:
+  params:
+    - name: git-url
+      type: string
+      description: Git repository URL to clone and analyse.
+      default: "https://github.com/ludovic-gasc/To-Do-List-Application.git"
+    - name: git-revision
+      type: string
+      description: Branch, tag or commit SHA to checkout.
+      default: "feature/search-todos-by-name"
+    - name: output-doc-path
+      type: string
+      description: Relative path (inside the repo) where the generated doc is written.
+      default: "docs/USER_GUIDE.md"
+    - name: bobshell-version
+      type: string
+      description: >
+        npm version tag for the bobshell package.
+        Use "latest" to always pull the newest release.
+      default: "latest"
+
+  results:
+    - name: doc-path
+      description: Path to the generated documentation file inside the workspace.
+
+  workspaces:
+    - name: source
+      description: Shared workspace that holds the cloned source code.
+
+  steps:
+
+    # ── Step 1: clone the repository ─────────────────────────────────────────
+    - name: clone
+      image: alpine/git:latest
+      workingDir: $(workspaces.source.path)
+      script: |
+        #!/bin/sh
+        set -euo pipefail
+        echo "==> Cloning $(params.git-url)@$(params.git-revision)"
+        git clone \
+          --branch "$(params.git-revision)" \
+          --single-branch \
+          --depth 1 \
+          "$(params.git-url)" .
+        echo "==> Clone complete. Files in workspace:"
+        ls -la
+
+    # ── Step 2: install Node.js + bobshell ───────────────────────────────────
+    - name: install-bobshell
+      # Use the official Node.js 20 image — lightweight, rootless-compatible.
+      image: node:20-slim
+      workingDir: $(workspaces.source.path)
+      script: |
+        #!/bin/bash
+        set -euo pipefail
+        echo "==> Node version: $(node --version)"
+        echo "==> npm  version: $(npm --version)"
+        echo "==> Installing bobshell@$(params.bobshell-version) ..."
+        npm install --global "bobshell@$(params.bobshell-version)"
+        echo "==> bobshell installed: $(bobshell --version)"
+
+    # ── Step 3: run bobshell to analyse the app and generate documentation ───
+    - name: generate-docs
+      image: node:20-slim
+      workingDir: $(workspaces.source.path)
+      env:
+        # Bob Shell reads its API key from this environment variable.
+        - name: BOB_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: bob-api-key
+              key: BOB_API_KEY
+      script: |
+        #!/bin/bash
+        set -euo pipefail
+
+        OUTPUT_PATH="$(params.output-doc-path)"
+        mkdir -p "$(dirname "$OUTPUT_PATH")"
+
+        echo "==> Running bobshell in non-interactive mode ..."
+        bobshell \
+          --approval-mode auto-edit \
+          --chat-mode documentation-writer \
+          --yolo \
+          --output-format text \
+          --prompt "
+            Analyse this Spring Boot To-Do List application thoroughly.
+            Read all Java source files under src/main/java, the pom.xml,
+            the README.md, and the openshift manifests.
+
+            Then write a comprehensive end-user documentation file at
+            '${OUTPUT_PATH}' in English containing:
+
+            1. **Overview** – what the application does and its key features.
+            2. **Getting Started** – prerequisites and how to launch it locally.
+            3. **API Reference** – every REST endpoint with HTTP method, URL,
+               request body / parameters, and example responses in JSON.
+            4. **Data Model** – description of the Todo object fields.
+            5. **OpenShift Deployment** – step-by-step instructions for
+               deploying to OpenShift using the manifests in openshift/.
+            6. **Monitoring & Health** – how to use the Actuator endpoints.
+            7. **Troubleshooting** – common issues and how to resolve them.
+
+            Write clean Markdown. Do not include implementation details or
+            internal Java package names in the user-facing documentation.
+          "
+
+        echo "==> Documentation generated at: ${OUTPUT_PATH}"
+        cat "${OUTPUT_PATH}"
+
+        # Expose result for downstream tasks.
+        printf '%s' "${OUTPUT_PATH}" > $(results.doc-path.path)
+
+# Made with Bob

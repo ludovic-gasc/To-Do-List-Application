@@ -1,0 +1,67 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: doc-generation-pipeline
+  namespace: ludovic-gasc-dev
+  labels:
+    app: todo-app
+    component: documentation
+  annotations:
+    description: >
+      CI pipeline that uses Bob Shell to automatically analyse the
+      To-Do List Application and produce up-to-date end-user
+      documentation (docs/USER_GUIDE.md).
+spec:
+  # ── Workspace shared across all tasks ────────────────────────────────────
+  workspaces:
+    - name: source
+      description: >
+        Persistent workspace that holds the cloned repository.
+        Bind a PersistentVolumeClaim or a VolumeClaimTemplate when
+        creating a PipelineRun.
+
+  # ── Pipeline-level parameters (forwarded to tasks) ───────────────────────
+  params:
+    - name: git-url
+      type: string
+      description: Source repository URL.
+      default: "https://github.com/ludovic-gasc/To-Do-List-Application.git"
+    - name: git-revision
+      type: string
+      description: Branch, tag, or commit SHA to analyse.
+      default: "feature/search-todos-by-name"
+    - name: output-doc-path
+      type: string
+      description: Relative path for the generated documentation file.
+      default: "docs/USER_GUIDE.md"
+    - name: bobshell-version
+      type: string
+      description: npm version tag for the bobshell package.
+      default: "latest"
+
+  # ── Results surfaced at Pipeline level ────────────────────────────────────
+  results:
+    - name: doc-path
+      description: Path inside the workspace where the doc was written.
+      value: $(tasks.generate-docs.results.doc-path)
+
+  # ── Task graph ────────────────────────────────────────────────────────────
+  tasks:
+    - name: generate-docs
+      taskRef:
+        name: bobshell-generate-docs
+        kind: Task
+      params:
+        - name: git-url
+          value: $(params.git-url)
+        - name: git-revision
+          value: $(params.git-revision)
+        - name: output-doc-path
+          value: $(params.output-doc-path)
+        - name: bobshell-version
+          value: $(params.bobshell-version)
+      workspaces:
+        - name: source
+          workspace: source
+
+# Made with Bob
