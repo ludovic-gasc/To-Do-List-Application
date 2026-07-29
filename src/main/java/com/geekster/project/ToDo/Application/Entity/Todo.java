@@ -18,5 +18,5 @@ public class Todo {
     private String name;
 
     @Schema(description = "Completion status: true if done, false if pending", example = "false")
-    private boolean isTodoDoneStatus;
+    private boolean todoDoneStatus;
 }

@@ -64,10 +64,14 @@ public class TodoControl {
     }
 
     @Operation(summary = "Create a todo", description = "Adds a new todo item to the list.")
-    @ApiResponse(responseCode = "200", description = "Todo created successfully",
-            content = @Content(
-                    schema = @Schema(type = "string"),
-                    examples = @ExampleObject(value = "New Todo Added")))
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Todo created successfully",
+                    content = @Content(
+                            schema = @Schema(type = "string"),
+                            examples = @ExampleObject(value = "New Todo Added"))),
+            @ApiResponse(responseCode = "400", description = "Invalid request body",
+                    content = @Content(schema = @Schema(type = "object")))
+    })
     @PostMapping("todo")
     public String addTodo(
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
@@ -88,7 +92,9 @@ public class TodoControl {
                             examples = {
                                     @ExampleObject(name = "found",     value = "Status updated for id: 1"),
                                     @ExampleObject(name = "not found", value = "Todo Id not Found")
-                            }))
+                            })),
+            @ApiResponse(responseCode = "400", description = "Invalid path parameter",
+                    content = @Content(schema = @Schema(type = "object")))
     })
     @PutMapping("todo/status/{id}/{status}")
     public String updateTodoStatus(
@@ -105,7 +111,9 @@ public class TodoControl {
                             examples = {
                                     @ExampleObject(name = "found",     value = "Todo deleted"),
                                     @ExampleObject(name = "not found", value = "The Todo u want to delete does not exist")
-                            }))
+                            })),
+            @ApiResponse(responseCode = "400", description = "Missing or invalid id parameter",
+                    content = @Content(schema = @Schema(type = "object")))
     })
     @DeleteMapping("todo/delete")
     public String removeTodo(

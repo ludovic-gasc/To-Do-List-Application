@@ -62,7 +62,7 @@ public class TodoService {
 
         for(Todo i : getAllTodos())
         {
-            if(i.getTodoId().equals(id))
+            if(i.getTodoId() != null && i.getTodoId().equals(id))
             {
                 i.setTodoDoneStatus(status);
                 return "Status updated for id: "+id;
@@ -75,7 +75,7 @@ public class TodoService {
     public String removeTodo(Integer id) {
         for(Todo i : getAllTodos())
         {
-            if(i.getTodoId().equals(id))
+            if(i.getTodoId() != null && i.getTodoId().equals(id))
             {
                 delTodos(i);
                 return "Todo deleted";
