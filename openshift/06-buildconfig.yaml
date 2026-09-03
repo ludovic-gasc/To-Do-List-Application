@@ -2,7 +2,7 @@ apiVersion: build.openshift.io/v1
 kind: BuildConfig
 metadata:
   name: todo-app
-  namespace: todo-app
+  namespace: ludovic-gasc-dev
   labels:
     app: todo-app
 spec:
@@ -14,7 +14,7 @@ spec:
     type: Git
     git:
       uri: https://github.com/ludovic-gasc/To-Do-List-Application.git
-      ref: main
+      ref: openshift
   strategy:
     type: Docker
     dockerStrategy:

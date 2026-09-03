@@ -2,14 +2,14 @@ apiVersion: route.openshift.io/v1
 kind: Route
 metadata:
   name: todo-app
-  namespace: todo-app
+  namespace: ludovic-gasc-dev
   labels:
     app: todo-app
   annotations:
     haproxy.router.openshift.io/timeout: 60s
     haproxy.router.openshift.io/balance: roundrobin
 spec:
-  host: todo-app-todo-app.apps.p1391.cecc.ihost.com
+  host: todo-app-ludovic-gasc-dev.apps.rm2.thpm.p1.openshiftapps.com
   to:
     kind: Service
     name: todo-app
@@ -25,14 +25,14 @@ apiVersion: route.openshift.io/v1
 kind: Route
 metadata:
   name: todo-app-secure
-  namespace: todo-app
+  namespace: ludovic-gasc-dev
   labels:
     app: todo-app
   annotations:
     haproxy.router.openshift.io/timeout: 60s
     haproxy.router.openshift.io/balance: roundrobin
 spec:
-  host: todo-app-secure-todo-app.apps.p1391.cecc.ihost.com
+  host: todo-app-secure-ludovic-gasc-dev.apps.rm2.thpm.p1.openshiftapps.com
   to:
     kind: Service
     name: todo-app
