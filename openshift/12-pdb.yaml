@@ -2,7 +2,7 @@ apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   name: todo-app-pdb
-  namespace: todo-app
+  namespace: ludovic-gasc-dev
   labels:
     app: todo-app
 spec:
